@@ -16,6 +16,7 @@ import (
 	"github.com/smallnest/pigo/internal/agentcore"
 	"github.com/smallnest/pigo/internal/agenttool"
 	"github.com/smallnest/pigo/internal/builtinskills"
+	"github.com/smallnest/pigo/internal/heartbeat"
 	"github.com/smallnest/pigo/internal/hooks"
 	"github.com/smallnest/pigo/internal/memory"
 	"github.com/smallnest/pigo/internal/plugin"
@@ -135,6 +136,7 @@ func SetupEnv(model, baseURL, protocol, providerName, apiKey string, noTools, no
 	if !noTools {
 		sched = agenttool.NewSchedule()
 		tools = append(tools, agenttool.ScheduleTools(sched)...)
+		tools = append(tools, heartbeat.Tools("")...)
 	}
 	// Discover external plugins (US-016) and append their tools. Plugin loading
 	// is fault-tolerant: a plugin that fails to start is logged and skipped, and
