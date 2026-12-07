@@ -17,6 +17,7 @@ import (
 	"github.com/smallnest/pigo/internal/cli/config"
 	"github.com/smallnest/pigo/internal/feishuauth"
 	"github.com/smallnest/pigo/internal/feishuconnector"
+	"github.com/smallnest/pigo/internal/heartbeat"
 	"github.com/smallnest/pigo/internal/provider"
 	"github.com/smallnest/pigo/internal/remotecontrol"
 )
@@ -63,6 +64,10 @@ func realDeps() bridgeDeps {
 					ChatID:      chatID,
 					Attachments: []feishuconnector.Attachment{{Path: path}},
 				})
+				return err
+			}
+			svc.sendText = func(ctx context.Context, chatID, text string) error {
+				_, err := bot.SendText(ctx, chatID, text)
 				return err
 			}
 			bot.OnMessage(func(ctx context.Context, msg feishuconnector.Message) {
@@ -135,6 +140,7 @@ func serve(ctx context.Context, opt Options, out, errOut io.Writer, d bridgeDeps
 			SessionID: bind.SessionID,
 		},
 		store: fileStore{configPath: opt.ConfigPath, credPath: opt.CredPath},
+		hbOpt: opt,
 		cwd:   opt.Cwd,
 		inbox: opt.InboxDir,
 	}
@@ -152,6 +158,13 @@ func serve(ctx context.Context, opt Options, out, errOut io.Writer, d bridgeDeps
 	}
 	defer stopBot()
 	fmt.Fprintln(out, "飞书已连接。私聊可以设置 API base、API key，收发文件，或把对话转发给 pigo。Ctrl+C 退出。")
+	eng := &heartbeat.Engine{
+		Path:   heartbeat.ConfigPath(),
+		Runner: svc.runHeartbeat,
+		Notify: svc.notifyHeartbeat,
+	}
+	eng.Start(ctx)
+	defer eng.Stop()
 	<-ctx.Done()
 	return 0
 }

@@ -518,6 +518,20 @@ Review the PR at $1. Focus on:
 
 ---
 
+## 定时任务 Heartbeat
+
+持久定时任务写在 `$PIGO_HOME/heartbeat-tasks.json`（默认 `~/.pigo/heartbeat-tasks.json`）。`pigo heartbeat serve` 每 30 秒检查一次；`pigo --feishu` 会同时启动这份调度。到期后把任务的 prompt 当成一次无头 pigo 运行。`notify` 为真且飞书里已经有过私聊时，结果会发回最近的飞书会话。
+
+```bash
+pigo heartbeat add --title 日报 --prompt "总结今天改过的文件" --every 24h|daily@09:00 --window 09:00-18:00 --notify
+pigo heartbeat list
+pigo heartbeat run <id>
+pigo heartbeat rm <id>
+pigo heartbeat serve
+```
+
+间隔可以是 `30s`、`5m`、`1h`，5 段 cron，或 `24h|daily@09:00` / `24h|weekly:mon,fri@09:00`。模型也可以调用 `heartbeat_add`、`heartbeat_list`、`heartbeat_remove`、`heartbeat_run`。这和会话内的 `schedule_create` 不同：heartbeat 会落盘，进程退出后还在。
+
 ## 插件
 
 外部插件从 `$PIGO_HOME/plugins`（默认 `~/.pigo/plugins`）发现：

@@ -52,6 +52,9 @@ type Service struct {
 	st       Settings
 	runner   PromptRunner
 	sendFile FileUpload
+	sendText func(ctx context.Context, chatID, text string) error
+	lastChat string
+	hbOpt    Options
 	store    fileStore
 	bindPath string
 	cwd      string
@@ -99,6 +102,9 @@ func (s *Service) Handle(ctx context.Context, msg feishuconnector.Message) Reply
 	if !ok {
 		return Reply{Text: reply}
 	}
+	s.mu.Lock()
+	s.lastChat = msg.ChatID
+	s.mu.Unlock()
 	if msg.Notice != "" {
 		return Reply{Text: msg.Notice}
 	}
